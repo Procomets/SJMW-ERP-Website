@@ -264,10 +264,7 @@ const AlloyMasterPage = () => {
       {/* ── Page Header ── */}
       <Box sx={{ mb: 3, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'flex-start' }, flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-            <FlaskConical size={20} color="#1565C0" />
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>Alloy Master</Typography>
-          </Box>
+          <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>Alloy Master</Typography>
           <Typography variant="body1" color="text.secondary">
             Template library for all alloy types — chemical composition, compliance & pricing.
           </Typography>

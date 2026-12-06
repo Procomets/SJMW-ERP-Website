@@ -966,13 +966,8 @@ export default function DispatchPage({ readOnly = false, noDelete = false }: { r
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3, flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-            <Box sx={{ p: 1, bgcolor: THEME, borderRadius: 1.5 }}>
-              <Truck size={20} color="#fff" />
-            </Box>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a' }}>Dispatch Management</Typography>
-          </Box>
-          <Typography sx={{ fontSize: '0.8rem', color: '#64748b', ml: 5.5 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', mb: 0.5 }}>Dispatch Management</Typography>
+          <Typography sx={{ fontSize: '0.8rem', color: '#64748b' }}>
             Track all outgoing finished goods delivered to customers
           </Typography>
         </Box>

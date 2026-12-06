@@ -7,6 +7,7 @@ import {
   deleteUser as deleteUserAuth,
   signOut,
   updateProfile,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import {
   collection,
@@ -19,7 +20,7 @@ import {
   orderBy,
   serverTimestamp,
 } from 'firebase/firestore';
-import { db, firebaseConfig } from '../../../firebase/firebaseConfig';
+import { db, firebaseConfig, auth } from '../../../firebase/firebaseConfig';
 import type { UserEntry, UserFormData } from '../types/userManagement.types';
 
 const COL = 'users';
@@ -148,10 +149,7 @@ export const updateUserPassword = async (
 
 // Send password reset email directly
 export const sendResetEmail = async (email: string): Promise<void> => {
-  // We use the main auth instance for sending reset emails
-  const { sendPasswordResetEmail } = await import('firebase/auth');
-  const { auth: mainAuth } = await import('../../../firebase/firebaseConfig');
-  await sendPasswordResetEmail(mainAuth, email.trim());
+  await sendPasswordResetEmail(auth, email.trim());
 };
 
 // Delete a user (Auth + Firestore)

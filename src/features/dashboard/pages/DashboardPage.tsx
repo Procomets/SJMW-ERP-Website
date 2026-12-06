@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Box, Typography, Chip, Button, Backdrop, CircularProgress } from '@mui/material';
-import { LayoutDashboard } from 'lucide-react';
 import { useDashboardData } from '../hooks/useDashboardData';
 import { useDashboardFilters } from '../hooks/useDashboardFilters';
 import DashboardFiltersComponent from '../components/DashboardFilters';
@@ -74,15 +73,10 @@ const DashboardPage = () => {
       {/* ── Page Header ── */}
       <Box sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-            <Box sx={{ p: 1, background: 'linear-gradient(135deg,#1565C0,#1976d2)', borderRadius: 2, display: 'flex' }}>
-              <LayoutDashboard size={22} color="#fff" />
-            </Box>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', letterSpacing: -0.5 }}>
-              Executive Dashboard
-            </Typography>
-          </Box>
-          <Typography sx={{ fontSize: '0.8rem', color: '#64748b', ml: 6 }}>
+          <Typography variant="h4" sx={{ fontWeight: 600, fontSize: '1.625rem', color: '#0f172a', letterSpacing: -0.5, mb: 0.5 }}>
+            Executive Dashboard
+          </Typography>
+          <Typography sx={{ fontSize: '0.8rem', color: '#64748b' }}>
             Real-time overview of all foundry operations
           </Typography>
         </Box>

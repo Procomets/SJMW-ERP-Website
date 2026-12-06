@@ -50,3 +50,34 @@ export interface QualityControlEntry {
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
+
+// ─── Notification Document (Firestore: notifications collection) ──────────────
+export interface QCNotification {
+  id: string;
+  alloyType: string;
+  createdAt: Timestamp;
+  heatNo: string;
+  isRead: boolean;
+  message: string;
+  productionLedgerId: string;
+  referenceId: string;
+  targetRole: string;
+  type: string;
+}
+
+export interface CreateQCEntryInput {
+  notificationId: string;
+  heatNo: string;
+  productionLedgerId: string;
+  alloyType: string;
+  date: Timestamp;
+  furnaceNo: string;
+  operatorName: string;
+  supervisorName: string;
+  shiftStartTime: string;
+  shiftStartPeriod: 'AM' | 'PM';
+  shiftEndTime: string;
+  shiftEndPeriod: 'AM' | 'PM';
+  elements: QCElement[];
+  overallStatus: 'PASS' | 'FAIL';
+}

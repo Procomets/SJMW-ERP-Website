@@ -46,6 +46,7 @@ export const LoginPage = () => {
 
   return (
     <Box
+      className="erp-app"
       sx={{
         minHeight: '100vh',
         display: 'flex',

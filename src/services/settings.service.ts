@@ -67,3 +67,71 @@ export const toggleLockStatus = async (currentLockedState: boolean): Promise<voi
     locked: !currentLockedState,
   });
 };
+
+// ── Notification Delete Lock (unlocked with 'ADMIN') ─────────────────────────
+const NOTIFICATION_UNLOCK_PASSWORD = 'ADMIN';
+
+export const subscribeToNotificationDeleteLock = (
+  onUpdate: (locked: boolean) => void,
+) => {
+  return onSnapshot(SETTINGS_DOC, async (docSnap) => {
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      onUpdate(data.notificationDeleteLocked !== false);
+    } else {
+      const defaultHash = await hashPassword(DEFAULT_LOCK_PASSWORD);
+      const notifHash = await hashPassword(NOTIFICATION_UNLOCK_PASSWORD);
+      await setDoc(
+        SETTINGS_DOC,
+        {
+          locked: true,
+          lockPasswordHash: defaultHash,
+          notificationDeleteLocked: true,
+          notificationDeleteLockPasswordHash: notifHash,
+        },
+        { merge: true },
+      );
+      onUpdate(true);
+    }
+  });
+};
+
+export const verifyNotificationDeletePassword = async (
+  password: string,
+): Promise<boolean> => {
+  const inputHash = await hashPassword(password);
+  const docSnap = await getDoc(SETTINGS_DOC);
+
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+    if (data.notificationDeleteLockPasswordHash) {
+      return data.notificationDeleteLockPasswordHash === inputHash;
+    }
+    const notifHash = await hashPassword(NOTIFICATION_UNLOCK_PASSWORD);
+    await setDoc(
+      SETTINGS_DOC,
+      { notificationDeleteLockPasswordHash: notifHash },
+      { merge: true },
+    );
+    return notifHash === inputHash;
+  }
+
+  const notifHash = await hashPassword(NOTIFICATION_UNLOCK_PASSWORD);
+  await setDoc(
+    SETTINGS_DOC,
+    {
+      notificationDeleteLocked: true,
+      notificationDeleteLockPasswordHash: notifHash,
+    },
+    { merge: true },
+  );
+  return notifHash === inputHash;
+};
+
+export const setNotificationDeleteLock = async (locked: boolean): Promise<void> => {
+  await setDoc(
+    SETTINGS_DOC,
+    { notificationDeleteLocked: locked },
+    { merge: true },
+  );
+};

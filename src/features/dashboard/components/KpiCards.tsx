@@ -75,7 +75,7 @@ const KpiCard = ({ kpi, loading }: KpiCardProps) => {
         {loading ? (
           <Skeleton width={100} height={36} />
         ) : (
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#0f172a', letterSpacing: -0.5, lineHeight: 1.1 }}>
+          <Typography sx={{ fontSize: '1.625rem', fontWeight: 600, color: '#0f172a', letterSpacing: -0.5, lineHeight: 1.15 }}>
             {formatValue(kpi)}
           </Typography>
         )}

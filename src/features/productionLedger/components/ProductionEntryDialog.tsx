@@ -3,11 +3,12 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   Button, TextField, Grid, Typography, Box,
   Divider, CircularProgress, InputAdornment, Chip,
-  FormControl, InputLabel, Select, MenuItem, useTheme, useMediaQuery,
+  FormControl, InputLabel, Select, MenuItem, useTheme, useMediaQuery, Alert,
 } from '@mui/material';
 import { X, Package } from 'lucide-react';
 import { Timestamp } from 'firebase/firestore';
 import { useMaterials } from '../../../context/MaterialContext';
+import { fetchWarehouseStockMap } from '../../warehouse/services/warehouse.service';
 
 import {
   buildEmptyForm,
@@ -32,8 +33,31 @@ const ProductionEntryDialog = ({ open, onClose, onSave, editEntry }: Props) => {
   const activeMaterials = useMemo(() => getByModule('production'), [getByModule]);
 
   const [form, setForm] = useState<ProductionLedgerFormData>(() => buildEmptyForm(activeMaterials));
+  const [stockMap, setStockMap] = useState<Record<string, number>>({});
+  const [stockLoading, setStockLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  // Fetch latest warehouse inventory whenever dialog opens
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    const loadStock = async () => {
+      setStockLoading(true);
+      try {
+        const map = await fetchWarehouseStockMap();
+        if (!cancelled) setStockMap(map);
+      } catch (err) {
+        console.error('Failed to fetch warehouse stock:', err);
+      } finally {
+        if (!cancelled) setStockLoading(false);
+      }
+    };
+    void loadStock();
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   // ── Initialise / reset form when dialog opens ──────────────────────────────
   useEffect(() => {
@@ -101,6 +125,36 @@ const ProductionEntryDialog = ({ open, onClose, onSave, editEntry }: Props) => {
     }));
   };
 
+  // ── Warehouse stock availability & validation ──────────────────────────────
+  const getAvailableStock = (mat: ProductionMaterialEntry): number => {
+    const normCode = (mat.materialCode || '').trim().toUpperCase();
+    const baseStock =
+      stockMap[mat.materialId] !== undefined
+        ? stockMap[mat.materialId]
+        : stockMap[normCode] !== undefined
+          ? stockMap[normCode]
+          : 0;
+    const prevUsed = editEntry
+      ? (editEntry.materials?.find(
+          (om) =>
+            om.materialId === mat.materialId ||
+            (om.materialCode || '').trim().toUpperCase() === normCode
+        )?.weightKg ?? 0)
+      : 0;
+    return Number((baseStock + prevUsed).toFixed(2));
+  };
+
+  const overStockMaterials = useMemo(() => {
+    if (stockLoading) return [];
+    return form.materials
+      .map((mat) => {
+        const avail = getAvailableStock(mat);
+        const entered = Number(mat.weightKg) || 0;
+        return { mat, avail, entered, exceeds: entered - avail > 0.0001 };
+      })
+      .filter((item) => item.exceeds);
+  }, [form.materials, stockMap, stockLoading, editEntry]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ── Live calculations ──────────────────────────────────────────────────────
   const totalInput = calcTotalInput(form.materials);
   const efficiency = calcEfficiency(Number(form.goodIngots), totalInput);
@@ -113,6 +167,13 @@ const ProductionEntryDialog = ({ open, onClose, onSave, editEntry }: Props) => {
     if (!form.operatorName.trim()) { setError('Operator Name is required.'); return; }
     if (!form.shiftStartTime.trim() || !form.shiftEndTime.trim()) { setError('Shift start and end times are required.'); return; }
     if (Number(form.expectedEfficiencyPercentage) <= 0) { setError('Expected efficiency percentage must be positive.'); return; }
+    if (overStockMaterials.length > 0) {
+      const list = overStockMaterials
+        .map((o) => `${o.mat.materialCode} (${o.entered} Kg > ${o.avail} Kg available)`)
+        .join(', ');
+      setError(`Insufficient warehouse stock for: ${list}`);
+      return;
+    }
     setSaving(true);
     try {
       await onSave(form);
@@ -312,35 +373,47 @@ const ProductionEntryDialog = ({ open, onClose, onSave, editEntry }: Props) => {
           </Box>
         ) : (
           <Grid container spacing={1.5}>
-            {form.materials.map((mat) => (
-              <Grid size={{ xs: 6, sm: 3 }} key={mat.materialId}>
-                <TextField
-                  label={mat.materialCode}
-                  title={`${mat.materialName} (Eff: ${mat.efficiencyPercentage}%)`}
-                  type="number"
-                  size="small"
-                  fullWidth
-                  value={mat.weightKg === 0 ? '' : mat.weightKg}
-                  onChange={(e) => setMaterialWeight(mat.materialId, e.target.value)}
-                  slotProps={{
-                    htmlInput: { min: 0, step: 0.01 },
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>Kg</Typography>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  sx={numFieldSx}
-                  helperText={
-                    <span style={{ fontSize: '0.6rem', color: '#94a3b8' }}>
-                      {mat.materialName}
-                    </span>
-                  }
-                />
-              </Grid>
-            ))}
+            {form.materials.map((mat) => {
+              const avail = getAvailableStock(mat);
+              const entered = Number(mat.weightKg) || 0;
+              const exceeds = !stockLoading && entered - avail > 0.0001;
+              return (
+                <Grid size={{ xs: 6, sm: 3 }} key={mat.materialId}>
+                  <TextField
+                    label={mat.materialCode}
+                    title={`${mat.materialName} (Eff: ${mat.efficiencyPercentage}%)`}
+                    type="number"
+                    size="small"
+                    fullWidth
+                    error={exceeds}
+                    value={mat.weightKg === 0 ? '' : mat.weightKg}
+                    onChange={(e) => setMaterialWeight(mat.materialId, e.target.value)}
+                    slotProps={{
+                      htmlInput: { min: 0, step: 0.01 },
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>Kg</Typography>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    sx={numFieldSx}
+                    helperText={
+                      exceeds ? (
+                        <span style={{ fontSize: '0.62rem', color: '#dc2626', fontWeight: 600 }}>
+                          Exceeds stock (Avail: {avail.toLocaleString()} Kg)
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: '0.6rem', color: avail <= 0 ? '#d97706' : '#64748b' }}>
+                          {mat.materialName} · {stockLoading ? 'Loading...' : `Avail: ${avail.toLocaleString()} Kg`}
+                        </span>
+                      )
+                    }
+                  />
+                </Grid>
+              );
+            })}
           </Grid>
         )}
 
@@ -426,6 +499,15 @@ const ProductionEntryDialog = ({ open, onClose, onSave, editEntry }: Props) => {
           </Grid>
         </Grid>
 
+        {overStockMaterials.length > 0 && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            Insufficient warehouse stock for:{' '}
+            {overStockMaterials
+              .map((o) => `${o.mat.materialCode} (entered ${o.entered} Kg, available ${o.avail} Kg)`)
+              .join(', ')}
+          </Alert>
+        )}
+
         {error && (
           <Typography color="error" variant="caption" sx={{ display: 'block', mt: 2 }}>{error}</Typography>
         )}
@@ -434,7 +516,7 @@ const ProductionEntryDialog = ({ open, onClose, onSave, editEntry }: Props) => {
       <Divider />
       <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
         <Button onClick={onClose} variant="outlined" disabled={saving}>Cancel</Button>
-        <Button onClick={handleSave} variant="contained" disabled={saving}
+        <Button onClick={handleSave} variant="contained" disabled={saving || stockLoading || overStockMaterials.length > 0}
           sx={{ minWidth: 120, background: 'linear-gradient(135deg, #1565C0, #1976d2)' }}
         >
           {saving ? <CircularProgress size={18} sx={{ color: '#fff' }} /> : editEntry ? 'Update Entry' : 'Add Entry'}

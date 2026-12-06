@@ -1428,15 +1428,10 @@ const FinishedGoodsPage = ({ readOnly = false }: FinishedGoodsPageProps) => {
       {/* ── Page Header ── */}
       <Box sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-            <Box sx={{ p: 1, background: 'linear-gradient(135deg,#1565C0,#1976d2)', borderRadius: 2, display: 'flex' }}>
-              <Package size={22} color="#fff" />
-            </Box>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', letterSpacing: -0.5 }}>
-              Finished Goods
-            </Typography>
-          </Box>
-          <Typography sx={{ fontSize: '0.8rem', color: '#64748b', ml: 6 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', letterSpacing: -0.5, mb: 0.5 }}>
+            Finished Goods
+          </Typography>
+          <Typography sx={{ fontSize: '0.8rem', color: '#64748b' }}>
             Verify and approve production heats to Finished Goods Inventory
           </Typography>
         </Box>

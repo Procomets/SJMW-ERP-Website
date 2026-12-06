@@ -12,6 +12,7 @@ import {
   Timestamp,
   setDoc,
   where,
+  type DocumentReference,
 } from 'firebase/firestore';
 import { db } from '../../../firebase/firebaseConfig';
 import type { InventoryItem, MaterialReceipt } from '../types/warehouse.types';
@@ -193,49 +194,106 @@ export const deleteMaterialReceipt = async (id: string): Promise<void> => {
   await deleteDoc(doc(db, RECEIPTS_COL, id));
 };
 
+const computeStockStatus = (current: number, minimum: number) => {
+  if (current <= 0) return 'Out Of Stock';
+  if (current < minimum * 0.5) return 'Critical Stock';
+  if (current < minimum) return 'Low Stock';
+  return 'Healthy';
+};
+
+// ─── Fetch warehouse stock map (keyed by materialId and uppercase materialCode) ─
+export const fetchWarehouseStockMap = async (): Promise<Record<string, number>> => {
+  const snap = await getDocs(collection(db, INVENTORY_COL));
+  const map: Record<string, number> = {};
+  snap.docs.forEach((d) => {
+    const data = d.data();
+    const stock = Number(data.currentStockKg) || 0;
+    map[d.id] = stock;
+    if (typeof data.materialId === 'string' && data.materialId) {
+      map[data.materialId] = stock;
+    }
+    if (typeof data.materialCode === 'string' && data.materialCode) {
+      map[data.materialCode.trim().toUpperCase()] = stock;
+    }
+  });
+  return map;
+};
+
 // ─── Adjust inventory stock for a given material code ──────────────────────────
 export const adjustInventoryStock = async (
   materialCode: string,
-  changeKg: number
+  changeKg: number,
+  materialId?: string
 ): Promise<void> => {
-  if (!materialCode || changeKg === 0) return;
+  const normCode = (materialCode || '').trim().toUpperCase();
+  if ((!normCode && !materialId) || changeKg === 0) return;
 
-  const q = query(
-    collection(db, INVENTORY_COL),
-    where('materialCode', '==', materialCode.toUpperCase())
-  );
-  const snap = await getDocs(q);
+  let matchedDoc = null as null | { ref: DocumentReference; data: () => Record<string, unknown> };
 
-  if (!snap.empty) {
-    const docRef = snap.docs[0].ref;
-    const currentStock = Number(snap.docs[0].data().currentStockKg) || 0;
-    const newStock = Math.max(0, currentStock + changeKg);
-    await updateDoc(docRef, {
+  if (normCode) {
+    const q = query(
+      collection(db, INVENTORY_COL),
+      where('materialCode', '==', normCode)
+    );
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      matchedDoc = snap.docs[0];
+    }
+  }
+
+  // Fallback scan by materialId or case-insensitive trimmed materialCode
+  if (!matchedDoc) {
+    const allInvSnap = await getDocs(collection(db, INVENTORY_COL));
+    matchedDoc =
+      allInvSnap.docs.find((d) => {
+        const data = d.data();
+        return (
+          (materialId && (d.id === materialId || data.materialId === materialId)) ||
+          (normCode &&
+            typeof data.materialCode === 'string' &&
+            data.materialCode.trim().toUpperCase() === normCode)
+        );
+      }) || null;
+  }
+
+  if (matchedDoc) {
+    const invData = matchedDoc.data();
+    const currentStock = Number(invData.currentStockKg) || 0;
+    const minStock = Number(invData.minimumStockKg) || 0;
+    const newStock = Math.max(0, Number((currentStock + changeKg).toFixed(4)));
+    await updateDoc(matchedDoc.ref, {
       currentStockKg: newStock,
+      status: computeStockStatus(newStock, minStock),
       updatedAt: serverTimestamp(),
     });
   } else {
-    // If inventory item does not exist, look up material in masterController to create it
-    const mmQuery = query(
-      collection(db, MATERIAL_MASTER_COL),
-      where('materialCode', '==', materialCode.toUpperCase())
-    );
-    const mmSnap = await getDocs(mmQuery);
+    // If inventory item does not exist, look up material in materialMaster to create it
+    const mmSnap = await getDocs(collection(db, MATERIAL_MASTER_COL));
+    const mmDoc = mmSnap.docs.find((d) => {
+      const data = d.data();
+      return (
+        (materialId && (d.id === materialId || data.materialId === materialId)) ||
+        (normCode &&
+          typeof data.materialCode === 'string' &&
+          data.materialCode.trim().toUpperCase() === normCode)
+      );
+    });
 
-    if (!mmSnap.empty) {
-      const mmDoc = mmSnap.docs[0];
+    if (mmDoc) {
       const mmData = mmDoc.data();
       const mmId = mmDoc.id;
+      const newStock = Math.max(0, Number(changeKg.toFixed(4)));
+      const minStock = Number(mmData.minimumStockKg) || 0;
 
       const newInventoryItem = {
         materialId: mmData.materialId || mmId,
         materialCode: mmData.materialCode,
         materialName: mmData.materialName,
-        currentStockKg: Math.max(0, changeKg),
-        minimumStockKg: Number(mmData.minimumStockKg) || 0,
+        currentStockKg: newStock,
+        minimumStockKg: minStock,
         averageCost: 0,
         efficiencyPercentage: Number(mmData.efficiencyPercentage) || 0,
-        status: 'Healthy',
+        status: computeStockStatus(newStock, minStock),
         lastReceiptDate: null,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),

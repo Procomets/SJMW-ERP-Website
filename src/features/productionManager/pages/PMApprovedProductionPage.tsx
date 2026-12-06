@@ -4,7 +4,7 @@ import {
   FormControl, InputLabel, Chip,Button, Table,
   TableBody, TableCell, TableContainer, TableHead, TableRow, CircularProgress,
 } from "@mui/material";
-import { Search, FileDown, CheckCircle2 } from "lucide-react";
+import { Search, FileDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { subscribeToProductionLedger } from "../services/productionManager.service";
 import type { ProductionManagerEntry } from "../types/productionManager.types";
@@ -64,7 +64,6 @@ const PMApprovedProductionPage = () => {
   return (
     <Box sx={{ pb: 4 }}>
       <Box sx={{ mb: 3, display: "flex", alignItems: "center", gap: 2 }}>
-        <Box sx={{ p: 1, bgcolor: "#f0fdf4", borderRadius: 2 }}><CheckCircle2 size={22} color="#16a34a" /></Box>
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>Approved Production</Typography>
           <Typography sx={{ fontSize: "0.8rem", color: "#64748b" }}>All reviewed and approved heat records</Typography>

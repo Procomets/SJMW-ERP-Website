@@ -4,7 +4,7 @@ import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from "recharts";
-import { Factory, ThumbsUp, ThumbsDown, Zap, Clock, CheckCircle2, XCircle, Weight, CalendarDays } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Zap, Clock, CheckCircle2, XCircle, Weight, CalendarDays } from "lucide-react";
 import { subscribeToProductionLedger } from "../services/productionManager.service";
 import type { ProductionManagerEntry } from "../types/productionManager.types";
 
@@ -93,13 +93,12 @@ const PMDashboardPage = () => {
     <Box sx={{ pb: 4 }}>
       {/* Header */}
       <Box sx={{ mb: 3, display: "flex", alignItems: "center", gap: 1.5 }}>
-        <Box sx={{ p: 1, bgcolor: "#eff6ff", borderRadius: 2 }}><Factory size={22} color={BLUE} /></Box>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>Production Dashboard</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 600, fontSize: '1.625rem', color: "#0f172a" }}>Production Dashboard</Typography>
           <Typography sx={{ fontSize: "0.8rem", color: "#64748b" }}>Real-time production monitoring</Typography>
         </Box>
         <Box sx={{ ml: "auto" }}>
-          <Chip label="🔴 LIVE" size="small" sx={{ bgcolor: "#fef2f2", color: "#dc2626", fontWeight: 700, fontSize: "0.65rem" }} />
+          <Chip label="LIVE" size="small" sx={{ bgcolor: "#fef2f2", color: "#dc2626", fontWeight: 700, fontSize: "0.65rem" }} />
         </Box>
       </Box>
 
@@ -111,7 +110,7 @@ const PMDashboardPage = () => {
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Box>
                   <Typography sx={{ fontSize: "0.72rem", fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5, mb: 0.5 }}>{card.label}</Typography>
-                  <Typography sx={{ fontSize: "1.5rem", fontWeight: 800, color: card.color, lineHeight: 1 }}>{card.value}</Typography>
+                  <Typography sx={{ fontSize: "1.625rem", fontWeight: 600, color: card.color, lineHeight: 1.15 }}>{card.value}</Typography>
                 </Box>
                 <Box sx={{ p: 1, bgcolor: card.bg, borderRadius: 2, color: card.color }}>{card.icon}</Box>
               </Box>

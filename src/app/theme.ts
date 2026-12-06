@@ -1,5 +1,7 @@
 import { createTheme } from '@mui/material/styles';
 
+const ERP_FONT_FAMILY = '"Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
 const theme = createTheme({
   palette: {
     mode: 'light',
@@ -27,36 +29,68 @@ const theme = createTheme({
     },
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: ERP_FONT_FAMILY,
     h1: {
+      fontFamily: ERP_FONT_FAMILY,
       fontWeight: 600,
-      fontSize: '2rem',
+      fontSize: '1.75rem', // 28px
+      lineHeight: 1.25,
     },
     h2: {
+      fontFamily: ERP_FONT_FAMILY,
       fontWeight: 600,
-      fontSize: '1.75rem',
+      fontSize: '1.625rem', // 26px
+      lineHeight: 1.25,
     },
     h3: {
+      fontFamily: ERP_FONT_FAMILY,
       fontWeight: 600,
-      fontSize: '1.5rem',
+      fontSize: '1.5rem', // 24px
+      lineHeight: 1.3,
     },
     h4: {
+      fontFamily: ERP_FONT_FAMILY,
       fontWeight: 600,
-      fontSize: '1.25rem',
+      fontSize: '1.5rem', // 24px (Page heading)
+      lineHeight: 1.3,
     },
     h5: {
+      fontFamily: ERP_FONT_FAMILY,
       fontWeight: 600,
-      fontSize: '1.125rem',
+      fontSize: '1.125rem', // 18px (Section heading)
+      lineHeight: 1.35,
     },
     h6: {
+      fontFamily: ERP_FONT_FAMILY,
       fontWeight: 600,
-      fontSize: '1rem',
+      fontSize: '1rem', // 16px (Section heading)
+      lineHeight: 1.4,
+    },
+    subtitle1: {
+      fontFamily: ERP_FONT_FAMILY,
+      fontWeight: 500,
+      fontSize: '0.875rem', // 14px
+    },
+    subtitle2: {
+      fontFamily: ERP_FONT_FAMILY,
+      fontWeight: 600,
+      fontSize: '0.8125rem', // 13px
     },
     body1: {
-      fontSize: '0.875rem',
+      fontFamily: ERP_FONT_FAMILY,
+      fontWeight: 400,
+      fontSize: '0.875rem', // 14px
     },
     body2: {
-      fontSize: '0.75rem',
+      fontFamily: ERP_FONT_FAMILY,
+      fontWeight: 400,
+      fontSize: '0.8125rem', // 13px
+    },
+    button: {
+      fontFamily: ERP_FONT_FAMILY,
+      fontWeight: 600,
+      fontSize: '0.875rem', // 14px
+      textTransform: 'none',
     },
   },
   shape: {
@@ -88,12 +122,91 @@ const theme = createTheme({
         },
       },
     },
+    MuiTypography: {
+      styleOverrides: {
+        root: {
+          fontFamily: ERP_FONT_FAMILY,
+        },
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {
+          fontFamily: ERP_FONT_FAMILY,
           textTransform: 'none',
-          fontWeight: 500,
+          fontWeight: 600,
+          fontSize: '0.875rem', // 14px
           borderRadius: 8,
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        head: {
+          fontFamily: ERP_FONT_FAMILY,
+          fontWeight: 600,
+          fontSize: '0.8125rem', // 13px
+        },
+        body: {
+          fontFamily: ERP_FONT_FAMILY,
+          fontWeight: 400,
+          fontSize: '0.8125rem', // 13px
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          fontFamily: ERP_FONT_FAMILY,
+          fontWeight: 500,
+          fontSize: '0.8125rem', // 13px
+        },
+      },
+    },
+    MuiFormLabel: {
+      styleOverrides: {
+        root: {
+          fontFamily: ERP_FONT_FAMILY,
+          fontWeight: 500,
+          fontSize: '0.8125rem', // 13px
+        },
+      },
+    },
+    MuiInputBase: {
+      styleOverrides: {
+        root: {
+          fontFamily: ERP_FONT_FAMILY,
+          fontWeight: 400,
+          fontSize: '0.875rem', // 14px
+        },
+        input: {
+          fontFamily: ERP_FONT_FAMILY,
+          fontWeight: 400,
+          fontSize: '0.875rem', // 14px
+        },
+      },
+    },
+    MuiSelect: {
+      styleOverrides: {
+        select: {
+          fontFamily: ERP_FONT_FAMILY,
+          fontWeight: 400,
+          fontSize: '0.875rem', // 14px
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          fontFamily: ERP_FONT_FAMILY,
+          fontSize: '0.875rem', // 14px
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        label: {
+          fontFamily: ERP_FONT_FAMILY,
         },
       },
     },
@@ -108,8 +221,10 @@ const theme = createTheme({
     MuiDialogTitle: {
       styleOverrides: {
         root: {
+          fontFamily: ERP_FONT_FAMILY,
           color: '#1F2937 !important',
-          fontWeight: 700,
+          fontWeight: 600,
+          fontSize: '1.125rem', // 18px
         },
       },
     },

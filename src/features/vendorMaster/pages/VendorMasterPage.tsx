@@ -224,10 +224,7 @@ const VendorMasterPage = ({ noDelete = false }: { noDelete?: boolean }) => {
       {/* ── Page Header ── */}
       <Box sx={{ mb: 3, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'flex-start' }, justifyContent: 'space-between', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-            <Building2 size={20} color="#1565C0" />
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>Vendor Master</Typography>
-          </Box>
+          <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>Vendor Master</Typography>
           <Typography variant="body1" color="text.secondary">
             Single source of truth for all Suppliers, Customers, and Business Partners.
           </Typography>

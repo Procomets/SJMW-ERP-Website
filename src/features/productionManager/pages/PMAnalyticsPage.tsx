@@ -6,7 +6,6 @@ import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from "recharts";
-import { BarChart3 } from "lucide-react";
 import { subscribeToProductionLedger } from "../services/productionManager.service";
 import type { ProductionManagerEntry } from "../types/productionManager.types";
 
@@ -101,7 +100,6 @@ const PMAnalyticsPage = () => {
   return (
     <Box sx={{ pb: 4 }}>
       <Box sx={{ mb: 3, display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
-        <Box sx={{ p: 1, bgcolor: "#eff6ff", borderRadius: 2 }}><BarChart3 size={22} color={BLUE} /></Box>
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>Analytics</Typography>
           <Typography sx={{ fontSize: "0.8rem", color: "#64748b" }}>Production performance analysis</Typography>

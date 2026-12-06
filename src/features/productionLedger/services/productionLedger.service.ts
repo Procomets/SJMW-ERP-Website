@@ -20,7 +20,18 @@ import type {
 import { calcTotalInput, calcEfficiency } from '../types/productionLedger.types';
 import { syncFinishedGoodsForHeat } from '../../finishedGoods/services/finishedGoods.service';
 import { syncCostLedgerFromProduction } from '../../costLedger/services/costLedger.service';
-import { adjustInventoryStock, addMaterialReceipt } from '../../warehouse/services/warehouse.service';
+import { adjustInventoryStock, addMaterialReceipt, fetchWarehouseStockMap } from '../../warehouse/services/warehouse.service';
+
+const getAvailableStockForMaterial = (
+  stockMap: Record<string, number>,
+  materialId?: string,
+  materialCode?: string,
+): number => {
+  if (materialId && stockMap[materialId] !== undefined) return stockMap[materialId];
+  const normCode = (materialCode || '').trim().toUpperCase();
+  if (normCode && stockMap[normCode] !== undefined) return stockMap[normCode];
+  return 0;
+};
 
 const COL = 'productionLedger';
 
@@ -83,6 +94,23 @@ export const addProductionEntry = async (
   const totalInput = calcTotalInput(materialsToPersist);
   const efficiencyPercentage = calcEfficiency(Number(form.goodIngots), totalInput);
 
+  // Validate against current Warehouse stock before creating the production entry
+  const stockMap = await fetchWarehouseStockMap();
+  const insufficient = materialsToPersist.filter((m) => {
+    if (m.weightKg <= 0) return false;
+    const avail = getAvailableStockForMaterial(stockMap, m.materialId, m.materialCode);
+    return m.weightKg - avail > 0.0001;
+  });
+  if (insufficient.length > 0) {
+    const details = insufficient
+      .map((m) => {
+        const avail = getAvailableStockForMaterial(stockMap, m.materialId, m.materialCode);
+        return `${m.materialCode} (entered ${m.weightKg} Kg, available ${avail} Kg)`;
+      })
+      .join(', ');
+    throw new Error(`Insufficient warehouse stock for: ${details}`);
+  }
+
   const payload = {
     serialNo: nextSerial,
     heatNo: form.heatNo.trim(),
@@ -138,7 +166,7 @@ export const addProductionEntry = async (
   try {
     for (const m of materialsToPersist) {
       if (m.weightKg > 0) {
-        await adjustInventoryStock(m.materialCode, -m.weightKg);
+        await adjustInventoryStock(m.materialCode, -m.weightKg, m.materialId);
       }
     }
     const badIngotsVal = Number(form.badIngotsKg) || 0;
@@ -226,6 +254,32 @@ export const updateProductionEntry = async (
     console.error("Failed to fetch old production entry for sync:", err);
   }
 
+  // Validate any increased material usage against current Warehouse stock
+  const stockMap = await fetchWarehouseStockMap();
+  const insufficient = materialsToPersist.filter((m) => {
+    const oldMat = oldMaterials.find(
+      (om) => om.materialId === m.materialId || om.materialCode === m.materialCode
+    );
+    const oldWeight = oldMat ? Number(oldMat.weightKg) || 0 : 0;
+    const extraNeeded = m.weightKg - oldWeight;
+    if (extraNeeded <= 0.0001) return false;
+    const avail = getAvailableStockForMaterial(stockMap, m.materialId, m.materialCode);
+    return extraNeeded - avail > 0.0001;
+  });
+  if (insufficient.length > 0) {
+    const details = insufficient
+      .map((m) => {
+        const oldMat = oldMaterials.find(
+          (om) => om.materialId === m.materialId || om.materialCode === m.materialCode
+        );
+        const oldWeight = oldMat ? Number(oldMat.weightKg) || 0 : 0;
+        const avail = getAvailableStockForMaterial(stockMap, m.materialId, m.materialCode);
+        return `${m.materialCode} (max ${(avail + oldWeight).toFixed(2)} Kg, entered ${m.weightKg} Kg)`;
+      })
+      .join(', ');
+    throw new Error(`Insufficient warehouse stock for: ${details}`);
+  }
+
   await updateDoc(doc(db, COL, id), {
     heatNo: form.heatNo.trim(),
     date: dateTs,
@@ -266,7 +320,7 @@ export const updateProductionEntry = async (
       const oldWeight = oldMat ? Number(oldMat.weightKg) || 0 : 0;
       const changeKg = oldWeight - m.weightKg;
       if (changeKg !== 0) {
-        await adjustInventoryStock(m.materialCode, changeKg);
+        await adjustInventoryStock(m.materialCode, changeKg, m.materialId);
       }
     }
 
@@ -276,7 +330,7 @@ export const updateProductionEntry = async (
         (nm) => nm.materialId === om.materialId || nm.materialCode === om.materialCode
       );
       if (!stillExists && om.weightKg > 0) {
-        await adjustInventoryStock(om.materialCode, Number(om.weightKg) || 0);
+        await adjustInventoryStock(om.materialCode, Number(om.weightKg) || 0, om.materialId);
       }
     }
 
@@ -337,26 +391,15 @@ export const updateProductionEntry = async (
     console.error("Failed to auto-sync finished goods on production update:", err);
   }
 
-  // Ensure QC notification exists for this heat
-  try {
-    const notifQ = query(
-      collection(db, 'notifications'),
-      where('heatNo', '==', form.heatNo.trim())
-    );
-    const notifSnap = await getDocs(notifQ);
-    if (notifSnap.empty) {
-      await addDoc(collection(db, 'notifications'), {
-        alloyType: form.alloyType.trim(),
-        createdAt: serverTimestamp(),
-        heatNo: form.heatNo.trim(),
-        isRead: false,
-        message: `Quality Control Entry Required Heat No: ${form.heatNo.trim()} Awaiting QC Entry`,
-        productionLedgerId: id,
-        referenceId: id,
-        targetRole: 'Supervisor',
-        type: 'qc_entry',
-      });
-    } else if (oldHeatNo && oldHeatNo !== form.heatNo.trim()) {
+  // Update existing QC notification if heatNo changed (do not recreate deleted notifications)
+  if (oldHeatNo && oldHeatNo !== form.heatNo.trim()) {
+    try {
+      const notifQ = query(
+        collection(db, 'notifications'),
+        where('heatNo', '==', oldHeatNo.trim()),
+        where('type', '==', 'qc_entry')
+      );
+      const notifSnap = await getDocs(notifQ);
       for (const d of notifSnap.docs) {
         await updateDoc(doc(db, 'notifications', d.id), {
           heatNo: form.heatNo.trim(),
@@ -364,9 +407,9 @@ export const updateProductionEntry = async (
           message: `Quality Control Entry Required Heat No: ${form.heatNo.trim()} Awaiting QC Entry`,
         });
       }
+    } catch (err) {
+      console.error("Failed to update QC notification on production update:", err);
     }
-  } catch (err) {
-    console.error("Failed to verify/create QC notification on production update:", err);
   }
 };
 
@@ -437,12 +480,21 @@ export const syncMissingQcNotifications = async (): Promise<number> => {
 
     for (const prodDoc of recentDocs) {
       const data = prodDoc.data();
+      // Skip if already notified (prevents resurrecting user-deleted notifications)
+      if (data.notified === true) continue;
+
       const heatNo = data.heatNo?.trim();
       if (!heatNo) continue;
 
+      const qcSnap = await getDocs(
+        query(collection(db, 'qualityControl'), where('heatNo', '==', heatNo))
+      );
+      if (!qcSnap.empty) continue;
+
       const notifQ = query(
         collection(db, 'notifications'),
-        where('heatNo', '==', heatNo)
+        where('heatNo', '==', heatNo),
+        where('type', '==', 'qc_entry')
       );
       const notifSnap = await getDocs(notifQ);
 
@@ -458,6 +510,7 @@ export const syncMissingQcNotifications = async (): Promise<number> => {
           targetRole: 'Supervisor',
           type: 'qc_entry',
         });
+        await updateDoc(doc(db, COL, prodDoc.id), { notified: true });
         createdCount++;
       }
     }

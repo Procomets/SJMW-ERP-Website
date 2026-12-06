@@ -16,7 +16,7 @@ const AccountsLayout = () => {
   };
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: 'background.default' }}>
+    <Box className="erp-app" sx={{ display: 'flex', minHeight: '100vh', backgroundColor: 'background.default' }}>
       <Navbar
         handleDrawerToggle={handleDrawerToggle}
         drawerWidth={DRAWER_WIDTH}

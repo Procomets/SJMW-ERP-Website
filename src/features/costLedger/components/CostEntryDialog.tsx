@@ -28,9 +28,13 @@ interface Props {
   editEntry?: CostLedgerEntry | null;
   productionManager?: boolean;
   existingCostLedgerEntries?: CostLedgerEntry[];
+  initialHeatNo?: string | null;
 }
 
-const CostEntryDialog = ({ open, onClose, onSave, editEntry, productionManager, existingCostLedgerEntries = [] }: Props) => {
+const normalizeAlloyKey = (s: string) =>
+  (s || '').replace(/[\s\-_()]/g, '').toUpperCase();
+
+const CostEntryDialog = ({ open, onClose, onSave, editEntry, productionManager, existingCostLedgerEntries = [], initialHeatNo }: Props) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { profile } = useAuth();
@@ -49,37 +53,118 @@ const CostEntryDialog = ({ open, onClose, onSave, editEntry, productionManager, 
     if (open) {
       const unsub = subscribeActiveAlloys((fetched) => {
         setAlloys(fetched);
+        if (!editEntry && initialHeatNo) {
+          setForm((prev) => {
+            if (!prev.alloyType) return prev;
+            const alloyKey = normalizeAlloyKey(prev.alloyType);
+            const matched = fetched.find(
+              (a) =>
+                a.alloyCode.trim().toUpperCase() === prev.alloyType.trim().toUpperCase() ||
+                normalizeAlloyKey(a.alloyCode) === alloyKey ||
+                normalizeAlloyKey(a.alloyName) === alloyKey,
+            );
+            if (!matched) return prev;
+            return { ...prev, marginPercentage: matched.defaultSellingMarginPercentage };
+          });
+        }
       });
       return () => unsub();
     }
-  }, [open]);
+  }, [open, editEntry, initialHeatNo]);
 
-  // Fetch production heats on open
+  // Fetch production heats on open (and pre-populate if initialHeatNo is provided)
   useEffect(() => {
-    if (open) {
-      const loadHeats = async () => {
-        setHeatsLoading(true);
-        try {
-          const fetched = await fetchProductionHeats();
-          const existingHeatNos = new Set(existingCostLedgerEntries.map(e => e.heatNo));
-          if (productionManager) {
-            // Only allow heats that have approved QC and are not already in Cost Ledger
-            const qcs = await fetchQualityControlEntries();
-            const approvedHeatNos = new Set(qcs.filter(q => q.verified).map(q => q.heatNo));
-            setHeats(fetched.filter(h => approvedHeatNos.has(h.heatNo) && !existingHeatNos.has(h.heatNo)));
-          } else {
-            // Admin side: only filter out heats that are already in Cost Ledger
-            setHeats(fetched.filter(h => !existingHeatNos.has(h.heatNo)));
-          }
-        } catch (err) {
-          console.error("Failed to load heats", err);
-        } finally {
-          setHeatsLoading(false);
+    if (!open) return;
+    let cancelled = false;
+
+    const loadHeats = async () => {
+      setHeatsLoading(true);
+      try {
+        const fetched = await fetchProductionHeats();
+        if (cancelled) return;
+
+        const existingHeatNos = new Set(existingCostLedgerEntries.map((e) => e.heatNo));
+        let availableHeats: ProductionLedgerEntry[];
+
+        if (productionManager) {
+          // Only allow heats that have approved QC and are not already in Cost Ledger
+          const qcs = await fetchQualityControlEntries();
+          if (cancelled) return;
+          const approvedHeatNos = new Set(qcs.filter((q) => q.verified).map((q) => q.heatNo));
+          availableHeats = fetched.filter(
+            (h) => approvedHeatNos.has(h.heatNo) && !existingHeatNos.has(h.heatNo),
+          );
+        } else {
+          // Admin side: only filter out heats that are already in Cost Ledger
+          availableHeats = fetched.filter((h) => !existingHeatNos.has(h.heatNo));
         }
-      };
-      loadHeats();
-    }
-  }, [open, productionManager, existingCostLedgerEntries]);
+
+        const normTargetHeat = (initialHeatNo || '').trim().toLowerCase();
+        if (normTargetHeat && !editEntry) {
+          const matchedHeat =
+            fetched.find((h) => h.heatNo === initialHeatNo) ||
+            fetched.find((h) => (h.heatNo || '').trim().toLowerCase() === normTargetHeat);
+
+          if (matchedHeat) {
+            if (!availableHeats.some((h) => h.id === matchedHeat.id)) {
+              availableHeats = [matchedHeat, ...availableHeats];
+            }
+            setHeats(availableHeats);
+
+            const dateStr =
+              matchedHeat.date instanceof Timestamp
+                ? matchedHeat.date.toDate().toISOString().split('T')[0]
+                : new Date().toISOString().split('T')[0];
+
+            const alloyKey = normalizeAlloyKey(matchedHeat.alloyType);
+            const matchingAlloy = alloys.find(
+              (a) =>
+                a.alloyCode.trim().toUpperCase() === matchedHeat.alloyType.trim().toUpperCase() ||
+                normalizeAlloyKey(a.alloyCode) === alloyKey ||
+                normalizeAlloyKey(a.alloyName) === alloyKey,
+            );
+            const defaultMargin = matchingAlloy
+              ? matchingAlloy.defaultSellingMarginPercentage
+              : 6;
+
+            setForm((prev) => ({
+              ...prev,
+              heatNo: matchedHeat.heatNo,
+              date: dateStr,
+              alloyType: matchedHeat.alloyType,
+              goodIngotsKg: matchedHeat.goodIngots || 0,
+              marginPercentage: defaultMargin,
+              materials: prev.materials.map((m) => {
+                const prodMat = matchedHeat.materials?.find(
+                  (pm) => pm.materialId === m.materialId || pm.materialCode === m.materialCode,
+                );
+                const weight = prodMat ? prodMat.weightKg : 0;
+                const rate = m.ratePerKg || 0;
+                return {
+                  ...m,
+                  weightKg: weight,
+                  ratePerKg: rate,
+                  amount: weight * rate,
+                };
+              }),
+            }));
+            return;
+          }
+        }
+
+        setHeats(availableHeats);
+      } catch (err) {
+        console.error('Failed to load heats', err);
+      } finally {
+        if (!cancelled) setHeatsLoading(false);
+      }
+    };
+    loadHeats();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, productionManager, existingCostLedgerEntries, initialHeatNo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load edit entry or reset form
   useEffect(() => {
@@ -158,8 +243,12 @@ const CostEntryDialog = ({ open, onClose, onSave, editEntry, productionManager, 
       : new Date().toISOString().split('T')[0];
 
     // Find default selling margin from Alloy Master for this alloy code
+    const alloyKey = normalizeAlloyKey(selected.alloyType);
     const matchingAlloy = alloys.find(
-      a => a.alloyCode.trim().toUpperCase() === selected.alloyType.trim().toUpperCase()
+      (a) =>
+        a.alloyCode.trim().toUpperCase() === selected.alloyType.trim().toUpperCase() ||
+        normalizeAlloyKey(a.alloyCode) === alloyKey ||
+        normalizeAlloyKey(a.alloyName) === alloyKey,
     );
     const defaultMargin = matchingAlloy ? matchingAlloy.defaultSellingMarginPercentage : 6;
 
@@ -295,7 +384,7 @@ const CostEntryDialog = ({ open, onClose, onSave, editEntry, productionManager, 
                       size="small"
                       value={form.heatNo}
                       onChange={(e) => handleHeatChange(e.target.value)}
-                      disabled={!!editEntry}
+                      disabled={!!editEntry || !!initialHeatNo}
                       className="bg-slate-50/50"
                       slotProps={{
                         select: {

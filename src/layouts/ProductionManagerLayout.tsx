@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Box, useTheme, useMediaQuery } from "@mui/material";
 import ProductionManagerSidebar from "./ProductionManagerSidebar";
@@ -12,7 +12,7 @@ const ProductionManagerLayout = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: "background.default" }}>
+    <Box className="erp-app" sx={{ display: "flex", minHeight: "100vh", backgroundColor: "background.default" }}>
       <Navbar handleDrawerToggle={() => setMobileOpen(!mobileOpen)} drawerWidth={DRAWER_WIDTH} />
       <Box component="nav" sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>
         <ProductionManagerSidebar

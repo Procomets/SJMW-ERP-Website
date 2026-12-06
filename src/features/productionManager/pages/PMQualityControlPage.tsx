@@ -5,8 +5,9 @@ import {
   Paper, Tooltip, IconButton, Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Chip, Alert, MenuItem, Select, FormControl, InputLabel, InputAdornment
 } from '@mui/material';
-import { CheckCircle, Eye, AlertCircle, RefreshCw, Search, Filter, Edit, Trash2, X } from 'lucide-react';
-import { fetchQualityControlEntries, approveQualityControl, deleteQualityControlEntry } from '../../qualityControl/services/qualityControl.service';
+import { CheckCircle, Eye, AlertCircle, RefreshCw, Search, Edit, Trash2, X, BellRing } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { fetchQualityControlEntries, approveQualityControl, deleteQualityControlEntry, subscribeAwaitingQCEntryCount } from '../../qualityControl/services/qualityControl.service';
 import type { QualityControlEntry } from '../../qualityControl/types/qualityControl.types';
 import EditQCDialog from '../../qualityControl/components/EditQCDialog';
 import { fetchFinishedGoods } from '../../finishedGoods/services/finishedGoods.service';
@@ -15,8 +16,14 @@ import { Timestamp } from 'firebase/firestore';
 import { subscribeToLockStatus } from '../../../services/settings.service';
 
 const PMQualityControlPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const qcNotificationsPath = location.pathname.startsWith('/production')
+    ? '/production/qc-notifications'
+    : '/qc-notifications';
   const { profile } = useAuth();
   const [entries, setEntries] = useState<QualityControlEntry[]>([]);
+  const [pendingNotifCount, setPendingNotifCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
@@ -61,7 +68,13 @@ const PMQualityControlPage = () => {
     const unsubscribe = subscribeToLockStatus((status) => {
       setIsLocked(status);
     });
-    return () => unsubscribe();
+    const unsubNotifs = subscribeAwaitingQCEntryCount((count) => {
+      setPendingNotifCount(count);
+    });
+    return () => {
+      unsubscribe();
+      unsubNotifs();
+    };
   }, []);
 
   const handleView = (qc: QualityControlEntry) => {
@@ -159,22 +172,32 @@ const PMQualityControlPage = () => {
       {/* Header */}
       <Box className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <Typography className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <Typography className="text-[26px] font-semibold text-slate-900 tracking-tight">
             Quality Control
           </Typography>
           <Typography className="text-sm text-slate-500 font-medium mt-1">
             Review and approve quality control records
           </Typography>
         </div>
-        <Button
-          onClick={loadData}
-          disabled={loading}
-          variant="outlined"
-          startIcon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
-          className="text-slate-700 border-slate-200 bg-white hover:bg-slate-50"
-        >
-          Refresh Data
-        </Button>
+        <Box className="flex items-center gap-2">
+          <Button
+            onClick={() => navigate(qcNotificationsPath)}
+            variant="outlined"
+            startIcon={<BellRing size={16} />}
+            className="text-amber-700 border-amber-200 bg-amber-50/60 hover:bg-amber-50"
+          >
+            QC Notifications{pendingNotifCount > 0 ? ` (${pendingNotifCount})` : ''}
+          </Button>
+          <Button
+            onClick={loadData}
+            disabled={loading}
+            variant="outlined"
+            startIcon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
+            className="text-slate-700 border-slate-200 bg-white hover:bg-slate-50"
+          >
+            Refresh Data
+          </Button>
+        </Box>
       </Box>
 
       {error && <Alert severity="error">{error}</Alert>}
@@ -184,19 +207,19 @@ const PMQualityControlPage = () => {
         <Card className="border border-blue-100 bg-blue-50/35 shadow-sm rounded-xl">
           <CardContent className="p-5">
             <Typography className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Records</Typography>
-            <Typography className="text-2xl font-black text-blue-600 mt-1.5">{totalRecords}</Typography>
+            <Typography className="text-[26px] font-semibold text-blue-600 mt-1.5">{totalRecords}</Typography>
           </CardContent>
         </Card>
         <Card className="border border-amber-100 bg-amber-50/35 shadow-sm rounded-xl">
           <CardContent className="p-5">
             <Typography className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pending Approval</Typography>
-            <Typography className="text-2xl font-black text-amber-600 mt-1.5">{pendingRecords}</Typography>
+            <Typography className="text-[26px] font-semibold text-amber-600 mt-1.5">{pendingRecords}</Typography>
           </CardContent>
         </Card>
         <Card className="border border-emerald-100 bg-emerald-50/35 shadow-sm rounded-xl">
           <CardContent className="p-5">
             <Typography className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Approved Records</Typography>
-            <Typography className="text-2xl font-black text-emerald-600 mt-1.5">{approvedRecords}</Typography>
+            <Typography className="text-[26px] font-semibold text-emerald-600 mt-1.5">{approvedRecords}</Typography>
           </CardContent>
         </Card>
       </div>
@@ -239,9 +262,7 @@ const PMQualityControlPage = () => {
             className="w-full sm:w-1/6 bg-white"
           />
           <FormControl size="small" className="w-full sm:w-1/4 bg-white">
-            <InputLabel id="status-filter-label" className="flex items-center gap-1">
-              <Filter size={14} /> Status
-            </InputLabel>
+            <InputLabel id="status-filter-label">Status</InputLabel>
             <Select
               labelId="status-filter-label"
               label="Status"

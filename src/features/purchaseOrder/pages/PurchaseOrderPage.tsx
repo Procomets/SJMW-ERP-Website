@@ -11,7 +11,6 @@ import {
   Grid,
 } from '@mui/material';
 import {
-  FileText,
   History,
   FilePlus,
   Coins,
@@ -204,12 +203,9 @@ export const PurchaseOrderPage: React.FC<Props> = ({ accountsMode = false }) => 
     <Box sx={{ pb: 6 }}>
       {/* Page Title & Context Header */}
       <Box sx={{ mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-          <FileText size={28} color="#1565C0" />
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a' }}>
-            Purchase Order Management
-          </Typography>
-        </Box>
+        <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', mb: 0.5 }}>
+          Purchase Order Management
+        </Typography>
         <Typography variant="body2" sx={{ color: '#64748b' }}>
           Generate formal Sri Jothi Moulding Works purchase orders with exact PDF formatting, vendor master integration, and complete order history.
         </Typography>

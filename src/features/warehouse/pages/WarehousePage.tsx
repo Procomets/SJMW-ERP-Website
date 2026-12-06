@@ -793,15 +793,10 @@ const WarehousePage = ({ readOnly = false, productionManager = false }: { readOn
       {/* ── Page Header ── */}
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, justifyContent: 'space-between', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-            <Box sx={{ p: 1, backgroundColor: '#eff6ff', borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Warehouse size={22} style={{ color: '#2563eb' }} />
-            </Box>
-            <Typography sx={{ fontSize: '1.75rem', fontWeight: 900, color: '#0f172a', letterSpacing: -0.5 }}>
-              Warehouse Management
-            </Typography>
-          </Box>
-          <Typography sx={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 500, ml: 0.5 }}>
+          <Typography sx={{ fontSize: '1.75rem', fontWeight: 900, color: '#0f172a', letterSpacing: -0.5, mb: 0.5 }}>
+            Warehouse Management
+          </Typography>
+          <Typography sx={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 500 }}>
             Raw material inventory · Inward receipts · Stock monitoring
           </Typography>
         </Box>

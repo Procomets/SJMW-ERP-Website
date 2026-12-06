@@ -10,7 +10,7 @@ import {
 import {
   Plus, Search, Edit2, Trash2, ToggleLeft, ToggleRight,
   Package, Database, AlertTriangle,
-  CheckCircle, XCircle, Settings, ArrowUpDown, Maximize2, Minimize2,
+  CheckCircle, XCircle, ArrowUpDown, Maximize2, Minimize2,
 } from 'lucide-react';
 import type { MaterialMaster, MaterialMasterFormData } from '../types/materialMaster.types';
 import {
@@ -164,10 +164,7 @@ const MasterControllerPage = () => {
       {/* Page Header */}
       <Box sx={{ mb: 3, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'flex-start' }, flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-            <Settings size={20} color="#1565C0" />
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>Master Controller</Typography>
-          </Box>
+          <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>Master Controller</Typography>
           <Typography variant="body1" color="text.secondary">
             Central configuration for all ERP materials. Changes reflect across all modules instantly.
           </Typography>

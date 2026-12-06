@@ -158,7 +158,8 @@ export const addCostEntry = async (
     const notifSnap = await getDocs(notifQ);
     for (const notifDoc of notifSnap.docs) {
       await updateDoc(doc(db, 'notifications', notifDoc.id), {
-        isRead: true
+        isRead: true,
+        referenceId: ref.id,
       });
     }
   } catch (err) {

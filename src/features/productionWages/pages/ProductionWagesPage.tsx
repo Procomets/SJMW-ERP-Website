@@ -15,7 +15,6 @@ import {
   Checkbox,
   ListItemText,
 } from '@mui/material';
-import { Banknote } from 'lucide-react';
 import ProductionWagesTable from '../components/ProductionWagesTable';
 import { getProductionWages, getAvailableFurnaces, getSavedProductionWages, saveProductionWages, updateProductionWages, toggleLockProductionWages } from '../services/productionWagesService';
 import type { ProductionWageData, SavedProductionWageDoc } from '../types/productionWages';
@@ -184,23 +183,10 @@ const ProductionWagesPage: React.FC = () => {
   return (
     <Box sx={{ maxWidth: 1000, margin: '0 auto', p: { xs: 1, sm: 2 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box
-            sx={{
-              p: 1.5,
-              borderRadius: 2,
-              bgcolor: '#e8f0fe',
-              color: '#1565C0',
-              display: 'flex',
-            }}
-          >
-            <Banknote size={24} />
-          </Box>
-          <Box>
-            <Typography variant="h5" sx={{ fontWeight: 700, color: '#1e293b' }}>
-              Production Wages
-            </Typography>
-          </Box>
+        <Box>
+          <Typography variant="h5" sx={{ fontWeight: 700, color: '#1e293b' }}>
+            Production Wages
+          </Typography>
         </Box>
         
         {hasGenerated && tabValue === 0 && (

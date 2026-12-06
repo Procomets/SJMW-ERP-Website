@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Drawer,
   List,
@@ -9,7 +10,8 @@ import {
   Typography,
   Divider,
   useTheme,
-  Button
+  Button,
+  Chip,
 } from '@mui/material';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -31,8 +33,10 @@ import {
   Banknote,
   FileText,
   ReceiptText,
+  BellRing,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { subscribePendingNotificationCount } from '../features/qualityControl/services/qualityControl.service';
 
 interface SidebarProps {
   drawerWidth: number;
@@ -44,10 +48,11 @@ interface SidebarProps {
 const MENU_ITEMS = [
   { text: 'Dashboard', icon: <LayoutDashboard size={20} />, path: '/dashboard' },
   { text: 'Production Ledger', icon: <Factory size={20} />, path: '/production-ledger' },
+  { text: 'Notifications', icon: <BellRing size={20} />, path: '/qc-notifications', showNotifBadge: true },
+  { text: 'Quality Control', icon: <ShieldCheck size={20} />, path: '/quality-control' },
   { text: 'Warehouse', icon: <Warehouse size={20} />, path: '/warehouse' },
   { text: 'Finished Goods', icon: <PackageCheck size={20} />, path: '/finished-goods' },
   { text: 'Dispatch Management', icon: <Truck size={20} />, path: '/dispatch' },
-  { text: 'Users', icon: <Users size={20} />, path: '/users' },
 ];
 
 const FINANCE_ITEMS = [
@@ -63,6 +68,7 @@ const ADMIN_ITEMS = [
   { text: 'Master Controller', icon: <ShieldCheck size={20} />, path: '/master-controller' },
   { text: 'Vendor Master', icon: <Building2 size={20} />, path: '/vendor-master' },
   { text: 'Alloy Master', icon: <Beaker size={20} />, path: '/alloy-master' },
+  { text: 'Users', icon: <Users size={20} />, path: '/users' },
 ];
 
 const WORKFORCE_ITEMS = [
@@ -75,6 +81,14 @@ const Sidebar = ({ drawerWidth, mobileOpen, handleDrawerToggle, isMobile }: Side
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, user } = useAuth();
+  const [awaitingQcCount, setAwaitingQcCount] = useState(0);
+
+  useEffect(() => {
+    const unsub = subscribePendingNotificationCount((count) => {
+      setAwaitingQcCount(count);
+    });
+    return () => unsub();
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -130,6 +144,21 @@ const Sidebar = ({ drawerWidth, mobileOpen, handleDrawerToggle, isMobile }: Side
                       }
                     }}
                   />
+                  {item.showNotifBadge && awaitingQcCount > 0 && (
+                    <Chip
+                      label={awaitingQcCount}
+                      size="small"
+                      sx={{
+                        height: 20,
+                        minWidth: 20,
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        bgcolor: '#f59e0b',
+                        color: '#fff',
+                        '& .MuiChip-label': { px: 0.75 },
+                      }}
+                    />
+                  )}
                 </ListItemButton>
               </ListItem>
             );
@@ -179,6 +208,21 @@ const Sidebar = ({ drawerWidth, mobileOpen, handleDrawerToggle, isMobile }: Side
                       }
                     }}
                   />
+                  {item.showNotifBadge && awaitingQcCount > 0 && (
+                    <Chip
+                      label={awaitingQcCount}
+                      size="small"
+                      sx={{
+                        height: 20,
+                        minWidth: 20,
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        bgcolor: '#f59e0b',
+                        color: '#fff',
+                        '& .MuiChip-label': { px: 0.75 },
+                      }}
+                    />
+                  )}
                 </ListItemButton>
               </ListItem>
             );
@@ -228,6 +272,21 @@ const Sidebar = ({ drawerWidth, mobileOpen, handleDrawerToggle, isMobile }: Side
                       }
                     }}
                   />
+                  {item.showNotifBadge && awaitingQcCount > 0 && (
+                    <Chip
+                      label={awaitingQcCount}
+                      size="small"
+                      sx={{
+                        height: 20,
+                        minWidth: 20,
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        bgcolor: '#f59e0b',
+                        color: '#fff',
+                        '& .MuiChip-label': { px: 0.75 },
+                      }}
+                    />
+                  )}
                 </ListItemButton>
               </ListItem>
             );

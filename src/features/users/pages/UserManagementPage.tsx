@@ -462,15 +462,10 @@ const UserManagementPage = () => {
       {/* ── Page Header ── */}
       <Box sx={{ mb: 3, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'flex-start' }, justifyContent: 'space-between', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-            <Box sx={{ p: 1, background: 'linear-gradient(135deg,#7c3aed,#a78bfa)', borderRadius: 2, display: 'flex' }}>
-              <Users size={22} color="#fff" />
-            </Box>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', letterSpacing: -0.5 }}>
-              User Management
-            </Typography>
-          </Box>
-          <Typography sx={{ fontSize: '0.8rem', color: '#64748b', ml: { xs: 0, sm: 6 }, mt: { xs: 0.5, sm: 0 } }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', letterSpacing: -0.5, mb: 0.5 }}>
+            User Management
+          </Typography>
+          <Typography sx={{ fontSize: '0.8rem', color: '#64748b' }}>
             Manage access credentials, change passwords, assign system roles and statuses
           </Typography>
         </Box>

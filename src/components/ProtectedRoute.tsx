@@ -32,6 +32,12 @@ export const ProtectedRoute = () => {
     if (location.pathname === '/dispatch' || location.pathname.startsWith('/dispatch')) {
       return <Navigate to="/production/dispatch" replace />;
     }
+    if (location.pathname === '/qc-notifications' || location.pathname.startsWith('/qc-notifications')) {
+      return <Navigate to="/production/qc-notifications" replace />;
+    }
+    if (location.pathname === '/quality-control' || location.pathname.startsWith('/quality-control')) {
+      return <Navigate to="/production/quality-control" replace />;
+    }
     return <Navigate to="/production/production-ledger" replace />;
   }
 
@@ -68,12 +74,19 @@ export const AccountsProtectedRoute = () => {
 /** Guards routes that require the Production Manager role. */
 export const ProductionProtectedRoute = () => {
   const { user, profile, loading } = useAuth();
+  const location = useLocation();
   if (loading) return null;
 
   if (!user) return <Navigate to="/login" replace />;
 
   const role = (profile?.role || '').toLowerCase();
   if (role.includes('admin')) {
+    if (location.pathname === '/production/qc-notifications' || location.pathname.startsWith('/production/qc-notifications')) {
+      return <Navigate to="/qc-notifications" replace />;
+    }
+    if (location.pathname === '/production/quality-control' || location.pathname.startsWith('/production/quality-control')) {
+      return <Navigate to="/quality-control" replace />;
+    }
     return <Navigate to="/dashboard" replace />;
   }
 

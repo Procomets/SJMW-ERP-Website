@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import {
   Box, Card, CardContent, Typography, Chip, Button, CircularProgress, LinearProgress,
 } from "@mui/material";
-import { Clock3, Zap, ThumbsUp, ThumbsDown, Send } from "lucide-react";
+import { Zap, ThumbsUp, ThumbsDown, Send } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { subscribeToProductionLedger, approveReview } from "../services/productionManager.service";
 import type { ProductionManagerEntry } from "../types/productionManager.types";
@@ -48,7 +48,6 @@ const PMPendingReviewPage = () => {
   return (
     <Box sx={{ pb: 4 }}>
       <Box sx={{ mb: 3, display: "flex", alignItems: "center", gap: 2 }}>
-        <Box sx={{ p: 1, bgcolor: "#fff7ed", borderRadius: 2 }}><Clock3 size={22} color="#f97316" /></Box>
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>Pending Review</Typography>
           <Typography sx={{ fontSize: "0.8rem", color: "#64748b" }}>Completed heats awaiting Production Manager review</Typography>

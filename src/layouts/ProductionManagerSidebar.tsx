@@ -1,10 +1,12 @@
+import { useEffect, useState } from "react";
 import {
   Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText,
-  Box, Typography, Divider, Button,
+  Box, Typography, Divider, Button, Chip,
 } from "@mui/material";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Factory, LogOut, Warehouse, Truck, ShieldCheck, IndianRupee } from "lucide-react";
+import { Factory, LogOut, Warehouse, Truck, ShieldCheck, IndianRupee, BellRing } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { subscribePendingNotificationCount } from "../features/qualityControl/services/qualityControl.service";
 
 
 interface SidebarProps {
@@ -23,6 +25,7 @@ const MENU = [
   { text: "Production Ledger", icon: <Factory size={20} />, path: "/production/production-ledger" },
   { text: "Warehouse", icon: <Warehouse size={20} />, path: "/production/warehouse" },
   { text: "Dispatch Entry", icon: <Truck size={20} />, path: "/production/dispatch" },
+  { text: "Notifications", icon: <BellRing size={20} />, path: "/production/qc-notifications", showNotifBadge: true },
   { text: "Quality Control", icon: <ShieldCheck size={20} />, path: "/production/quality-control" },
   { text: "Cost Ledger", icon: <IndianRupee size={20} />, path: "/production/cost-ledger" },
 ];
@@ -31,6 +34,14 @@ const ProductionManagerSidebar = ({ drawerWidth, mobileOpen, handleDrawerToggle,
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, profile, user } = useAuth();
+  const [awaitingQcCount, setAwaitingQcCount] = useState(0);
+
+  useEffect(() => {
+    const unsub = subscribePendingNotificationCount((count) => {
+      setAwaitingQcCount(count);
+    });
+    return () => unsub();
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -75,6 +86,21 @@ const ProductionManagerSidebar = ({ drawerWidth, mobileOpen, handleDrawerToggle,
                     primary={item.text}
                     sx={{ "& .MuiListItemText-primary": { fontSize: "0.85rem", fontWeight: isActive ? 700 : 500, color: isActive ? "#1e3a5f" : "#1e293b" } }}
                   />
+                  {item.showNotifBadge && awaitingQcCount > 0 && (
+                    <Chip
+                      label={awaitingQcCount}
+                      size="small"
+                      sx={{
+                        height: 20,
+                        minWidth: 20,
+                        fontSize: "0.68rem",
+                        fontWeight: 800,
+                        bgcolor: "#f59e0b",
+                        color: "#fff",
+                        "& .MuiChip-label": { px: 0.75 },
+                      }}
+                    />
+                  )}
                 </ListItemButton>
               </ListItem>
             );

@@ -11,7 +11,6 @@ import {
   Grid,
 } from '@mui/material';
 import {
-  ReceiptText,
   History,
   FilePlus,
   Coins,
@@ -209,12 +208,9 @@ export const ProformaInvoicePage: React.FC<Props> = ({ accountsMode = false }) =
     <Box sx={{ pb: 6 }}>
       {/* Title Header */}
       <Box sx={{ mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-          <ReceiptText size={28} color="#1565C0" />
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a' }}>
-            Proforma Invoice Management
-          </Typography>
-        </Box>
+        <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', mb: 0.5 }}>
+          Proforma Invoice Management
+        </Typography>
         <Typography variant="body2" sx={{ color: '#64748b' }}>
           Generate formal GST-compliant Sri Jothi Moulding Works Proforma Invoices with live PDF layout, customer master integration, and complete billing history.
         </Typography>

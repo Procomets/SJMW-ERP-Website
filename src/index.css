@@ -70,37 +70,39 @@ body {
   margin: 0;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--heading);
+    font-weight: 500;
+    color: var(--text-h);
   }
-}
 
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
+  h1 {
+    font-size: 56px;
+    letter-spacing: -1.68px;
+    margin: 32px 0;
 
-  @media (max-width: 1024px) {
-    font-size: 20px;
+    @media (max-width: 1024px) {
+      font-size: 36px;
+      margin: 20px 0;
+    }
   }
-}
 
-p {
-  margin: 0;
+  h2 {
+    font-size: 24px;
+    line-height: 118%;
+    letter-spacing: -0.24px;
+    margin: 0 0 8px;
+
+    @media (max-width: 1024px) {
+      font-size: 20px;
+    }
+  }
+
+  p {
+    margin: 0;
+  }
 }
 
 code,
@@ -127,4 +129,164 @@ input[type="number"]::-webkit-inner-spin-button {
 
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+/* ── ERP-Only Manrope Typography System (excludes .landing-page) ── */
+.erp-app,
+.MuiDialog-root,
+.MuiPopover-root,
+.MuiMenu-root,
+.MuiSnackbar-root,
+.MuiTooltip-popper,
+.MuiAutocomplete-popper {
+  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --heading: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 13px;
+  --radius-3xl: 18px;
+  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  .erp-app h1,
+  .erp-app h2,
+  .erp-app h3,
+  .erp-app h4,
+  .erp-app h5,
+  .erp-app h6,
+  .erp-app p,
+  .erp-app span,
+  .erp-app a,
+  .erp-app label,
+  .erp-app input,
+  .erp-app textarea,
+  .erp-app select,
+  .erp-app button,
+  .erp-app th,
+  .erp-app td,
+  .MuiDialog-root h1,
+  .MuiDialog-root h2,
+  .MuiDialog-root h3,
+  .MuiDialog-root h4,
+  .MuiDialog-root h5,
+  .MuiDialog-root h6,
+  .MuiDialog-root p,
+  .MuiDialog-root label,
+  .MuiDialog-root input,
+  .MuiDialog-root textarea,
+  .MuiDialog-root select,
+  .MuiDialog-root button,
+  .MuiDialog-root th,
+  .MuiDialog-root td {
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .erp-app h1 {
+    font-weight: 600;
+    font-size: 1.625rem; /* 26px: Page heading */
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .erp-app h2,
+  .erp-app h3 {
+    font-weight: 600;
+    font-size: 1.0625rem; /* 17px: Section heading */
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  .erp-app table th {
+    font-weight: 600;
+    font-size: 0.8125rem; /* 13px: Table header */
+  }
+
+  .erp-app table td {
+    font-weight: 400;
+    font-size: 0.8125rem; /* 13px: Table data */
+  }
+
+  .erp-app label,
+  .MuiDialog-root label {
+    font-weight: 500;
+    font-size: 0.8125rem; /* 13px: Form label */
+  }
+
+  .erp-app input,
+  .erp-app textarea,
+  .erp-app select,
+  .MuiDialog-root input,
+  .MuiDialog-root textarea,
+  .MuiDialog-root select {
+    font-weight: 400;
+    font-size: 0.875rem; /* 14px: Input text */
+  }
+
+  .erp-app button,
+  .MuiDialog-root button {
+    font-weight: 500;
+    font-size: 0.875rem; /* 14px: Button */
+  }
+}
+
+/* Ensure Manrope weights & sizes across ERP MUI/Tailwind elements without affecting .landing-page */
+.erp-app .MuiTableCell-head {
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.erp-app .MuiTableCell-body {
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+
+.erp-app .MuiInputLabel-root,
+.erp-app .MuiFormLabel-root,
+.MuiDialog-root .MuiInputLabel-root,
+.MuiDialog-root .MuiFormLabel-root {
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+
+.erp-app .MuiInputBase-input,
+.MuiDialog-root .MuiInputBase-input {
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.erp-app .MuiButton-root,
+.MuiDialog-root .MuiButton-root {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.erp-app .MuiDialogTitle-root,
+.MuiDialog-root .MuiDialogTitle-root {
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+/* ── ERP-Only Slightly Reduced Border Radius ── */
+.erp-app .MuiCard-root,
+.erp-app .MuiPaper-rounded,
+.MuiDialog-root .MuiPaper-rounded,
+.MuiPopover-root .MuiPaper-rounded,
+.MuiMenu-root .MuiPaper-rounded {
+  border-radius: 10px;
+}
+
+.erp-app .MuiOutlinedInput-root,
+.MuiDialog-root .MuiOutlinedInput-root,
+.erp-app .MuiButton-root,
+.MuiDialog-root .MuiButton-root,
+.erp-app .MuiAlert-root,
+.MuiDialog-root .MuiAlert-root,
+.erp-app .MuiListItemButton-root {
+  border-radius: 8px;
 }
